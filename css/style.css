@@ -58,14 +58,16 @@ label{font-weight:700;display:block;margin-bottom:6px}#name{width:min(360px,100%
 @keyframes pop{40%{transform:scale(1.12)}}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 #pad{height:min(62vh,600px);width:100%;touch-action:none}
 .hand{display:block}.grid path{stroke:#a9d3ea;stroke-width:1.200;fill:none}.grid .key{stroke:#4a9fcb;stroke-width:2}
-.guide,.ink{fill:none;stroke:#d3246c;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}#pad .guide{stroke:#f6c3d8;stroke-width:16}#pad .ink{stroke-width:12}
+.guide,.ink{fill:none;stroke:#d3246c;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}#pad .guide{stroke:#f6c3d8;stroke-width:16}#pad .ink{stroke-width:12}#pad.fine .guide{stroke-width:10}#pad.fine .ink{stroke-width:9}
 #dot{fill:#1577ad;stroke:#fff;stroke-width:3}#marks text{font-size:19px;font-weight:800;fill:#7fb6d3;text-anchor:middle}#marks .live{fill:#0d5f8d;font-size:24px}#marks .past{opacity:0}.arrow{fill:none;stroke:#0d5f8d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.arrow[hidden]{display:none}
 /* bảng chữ cái */
 .abc{background:#fff;min-height:100dvh}.abc .who{background:var(--soft)}.count{align-self:center}.abc .acts{margin-bottom:20px}
-.abcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-.cell{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:8px 10px;height:132px}.cell b{flex:none;width:34px;font-size:36px;line-height:1}.cell .hand{flex:1;width:100%;height:100%;background:#fff;border-radius:10px}.cell.known{background:#c9f2e4}.cell.lit{background:var(--sun)}
-.abc.one{display:flex;flex-direction:column}.abc.one .foot{margin-top:8px}.glyphs{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,64px);min-height:0}.glyph{font-size:clamp(110px,24vh,210px);line-height:1.1;font-weight:600}.glyphs .hand{height:clamp(200px,38vh,360px);max-width:44%}
-.example{display:flex;align-items:center;justify-content:center;gap:20px;margin:0 auto;padding:4px 28px;border-radius:24px;background:var(--soft)}.example .pic{font-size:72px}.card.letter{font-weight:700}
+.bars{display:flex;flex-wrap:wrap;gap:12px 20px;margin-bottom:16px}.pickbar{display:flex;background:var(--soft);border-radius:18px;padding:5px}.pickbar button{min-height:54px;padding:6px 20px;border-radius:14px;font-weight:700;font-size:17px}.pickbar small{display:block;font-weight:500;font-size:14px}.pickbar [aria-pressed=true]{background:#0d6b5c;color:#fff}
+.abcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.cell{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:8px;height:132px}.cell>span{flex:none;width:52px;text-align:center}.cell b{display:block;font-size:36px;line-height:1.4}.cell small{font-size:15px;line-height:1.15;display:block}.cell .hand{flex:1;min-width:0;height:100%;background:#fff;border-radius:10px}.cell.known{background:#c9f2e4}.cell.lit{background:var(--sun)}
+.abc.one{display:flex;flex-direction:column}.abc.one .foot{margin-top:8px}.glyphs{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px clamp(20px,5vw,72px);min-height:0}.glyph{font-size:clamp(90px,18vh,170px);line-height:1.1;font-weight:600}.glyphs .hand{height:clamp(190px,34vh,340px);max-width:46vw}
+.pair{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:center;gap:8px 20px}.pair .hand{max-width:27vw}.pair .big{grid-column:1/-1;margin:0}
+.example{display:flex;align-items:center;justify-content:center;gap:16px;padding:0 24px;border-radius:24px;background:var(--soft)}.example .pic{font-size:52px}.card.letter{font-weight:700}
 .reading{font-size:clamp(40px,7.500vw,84px);line-height:1.3;font-weight:700;text-align:center;margin:0}.reading.single{font-size:clamp(100px,24vh,200px)}.adult{color:var(--mute);text-align:center;margin:0}.new .adult{color:var(--ink)}
 /* người lớn */
 .adultpage{background:#fff;max-width:900px;margin:0 auto}body:has(.adultpage){background:#fff}.adultpage .who{background:var(--soft)}.adultpage section{margin:0 0 34px}

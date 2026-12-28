@@ -177,17 +177,17 @@ function gameSpell(words, done) {
 
 // Chữ viết tay trên nền ô ly. min: bề rộng tối thiểu; chart: khung cao đều nhau để mọi chữ cùng tỉ lệ.
 function drawing(text, min = 0, chart = false) {
-  const w = writing(text); if (chart) { const low = w.bottom > 260; w.top = low ? 85 : -80; w.bottom = low ? 400 : 235; } const pad = Math.max(0, min - w.right) / 2; const L = w.left - pad; const W = w.right - w.left + pad * 2; const H = w.bottom - w.top;
+  const w = writing(text); if (chart) { const low = w.bottom > 260; const hoa = text !== text.toLowerCase(); [w.top, w.bottom] = hoa ? (low ? [-65, 385] : [-110, 235]) : low ? [85, 400] : [-80, 235]; } const pad = Math.max(0, min - w.right) / 2; const L = w.left - pad; const W = w.right - w.left + pad * 2; const H = w.bottom - w.top;
   let grid = ''; const long = L + W;
   for (let y = Math.ceil((w.top - 10) / 50) * 50 + 10; y <= w.bottom; y += 50) if (y >= w.top) grid += `<path class="${y === 110 || y === 210 ? 'key' : ''}" d="M${L} ${y}H${long}"/>`;
   for (let x = Math.ceil(L / 50) * 50; x <= long; x += 50) grid += `<path d="M${x} ${w.top}V${w.bottom}"/>`;
-  return { strokes: w.strokes, svg: (id = '', label = '') => `<svg ${id ? `id="${id}"` : ''} class="hand" viewBox="${L} ${w.top} ${W} ${H}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><g class="grid">${grid}</g>${w.strokes.map((s) => `<g transform="translate(${s.x} 0)"><path class="guide" d="${s.d}"/></g>`).join('')}${id ? `${w.strokes.map((s) => `<g transform="translate(${s.x} 0)"><path class="ink" d="${s.d}"/></g>`).join('')}<g id="marks"></g>` : ''}</svg>` };
+  return { strokes: w.strokes, svg: (id = '', label = '') => `<svg ${id ? `id="${id}"` : ''} class="hand${text !== text.toLowerCase() ? ' fine' : ''}" viewBox="${L} ${w.top} ${W} ${H}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><g class="grid">${grid}</g>${w.strokes.map((s) => `<g transform="translate(${s.x} 0)"><path class="guide" d="${s.d}"/></g>`).join('')}${id ? `${w.strokes.map((s) => `<g transform="translate(${s.x} 0)"><path class="ink" d="${s.d}"/></g>`).join('')}<g id="marks"></g>` : ''}</svg>` };
 }
 
 // 6. Tô chữ bằng ngón tay, theo đúng thứ tự nét
 function gameTrace(letters, done) {
   runRounds(letters, (letter, at, total, next) => {
-    const snd = LETTER[letter]?.sound || ONSET_SOUND[letter]; const pic = drawing(letter, 330); const strokes = pic.strokes;
+    const snd = (LETTER[letter.toLowerCase()] ? readOf(LETTER[letter.toLowerCase()]) : ONSET_SOUND[letter]); const pic = drawing(letter, 330); const strokes = pic.strokes;
     stage(PROMPTS.trace, pic.svg('pad', `Tô chữ ${letter}`), at, total, () => say(snd));
     say(at ? snd : [PROMPTS.trace, snd]);
     const pad = $('#pad'); const inks = $$('.ink', pad); const marks = $('#marks'); let s = 0; let pts; let idx; let down = false; let demo = 0;
@@ -251,34 +251,36 @@ function gameTrace(letters, done) {
 
 // Bảng chữ cái: nhìn chữ, đọc to, người lớn xác nhận
 const marked = (word, letter) => { const i = [...word].findIndex((c) => { let b = c.normalize('NFD'); for (const t of Object.values(TONES)) if (t) b = b.replace(t, ''); return b.normalize('NFC') === letter; }); return [...word].map((c, k) => (k === i ? `<span class="ri">${c}</span>` : esc(c))).join(''); };
-function gameLetterRead(letters, done) {
+function gameLetterRead(letters, done, kind = 'letter') {
+  const face = (l) => (kind === 'upper' ? l.toUpperCase() : l);
   runRounds(letters, (x, at, total, next) => {
-    const a = LETTER[x]; const hear = () => say([a.sound, a.word]);
-    stage(PROMPTS.letterRead, `<div class="glyphs"><b class="glyph">${x}</b>${drawing(x).svg('', `Chữ ${x} viết tay`)}</div><p class="result" id="shown"></p>`, at, total, hear);
+    const a = LETTER[x]; const hear = () => say([readOf(a), a.word]);
+    stage(PROMPTS.letterRead, `<div class="glyphs"><b class="glyph">${face(x)}</b>${drawing(face(x)).svg('', `Chữ ${x} viết tay`)}</div><p class="result" id="shown"></p>`, at, total, hear);
     if (!at) say(PROMPTS.letterRead);
     $('#foot').innerHTML = '<button class="big" id="go">Nghe và xem hình</button>';
     $('#go').onclick = () => {
-      $('#shown').innerHTML = `${a.pic} ${marked(a.word, x)}`; hear();
+      $('#shown').innerHTML = `<b>${readOf(a)}</b> ${a.pic} ${marked(a.word, x)}`; hear();
       $('#foot').innerHTML = '<button class="big soft" id="no">Chưa nhớ</button><button class="big" id="yes">Đọc đúng</button>';
-      $('#yes').onclick = () => { hush(); mark('letter', x, true); next(true); };
-      $('#no').onclick = () => { hush(); mark('letter', x, false); next(false); };
+      $('#yes').onclick = () => { hush(); mark(kind, x, true); next(true); };
+      $('#no').onclick = () => { hush(); mark(kind, x, false); next(false); };
     };
   }, done);
 }
 
 // Nghe âm, tìm chữ
-function gameLetterFind(letters, done) {
+function gameLetterFind(letters, done, kind = 'letter') {
+  const face = (l) => (kind === 'upper' ? l.toUpperCase() : l);
   runRounds(letters, (x, at, total, next) => {
     const a = LETTER[x]; let clean = true; let solved = false;
     const alike = SOUND_ALIKE.find((s) => s.includes(x)) || '';
     const opts = shuffle([x, ...shuffle(ALPHABET.map((b) => b.letter).filter((l) => l !== x && !alike.includes(l))).slice(0, 3)]);
-    const hear = () => say(a.sound);
-    stage(PROMPTS.letterFind, `<p class="result" id="shown">${canSay(a.sound) ? '' : `${a.pic} ${esc(a.sound)}`}</p><div class="cards">${opts.map((l) => `<button class="card letter" data-l="${l}">${l}</button>`).join('')}</div>`, at, total, hear);
-    say(at ? a.sound : [PROMPTS.letterFind, a.sound]);
+    const hear = () => say(readOf(a));
+    stage(PROMPTS.letterFind, `<p class="result" id="shown">${canSay(readOf(a)) ? '' : `${a.pic} ${esc(readOf(a))}`}</p><div class="cards">${opts.map((l) => `<button class="card letter" data-l="${l}">${face(l)}</button>`).join('')}</div>`, at, total, hear);
+    say(at ? readOf(a) : [PROMPTS.letterFind, readOf(a)]);
     $$('.card').forEach((c) => { c.onclick = () => {
       if (solved) return;
       if (c.dataset.l !== x) { clean = false; c.disabled = true; shake(c); hear(); return; }
-      solved = true; mark('letter', x, clean); cheer(c); $('#shown').innerHTML = `${a.pic} ${marked(a.word, x)}`; say([a.sound, a.word]); nextButton('Tiếp', () => next(clean));
+      solved = true; mark(kind, x, clean); cheer(c); $('#shown').innerHTML = `${a.pic} ${marked(a.word, x)}`; say([readOf(a), a.word]); nextButton('Tiếp', () => next(clean));
     }; });
   }, done);
 }

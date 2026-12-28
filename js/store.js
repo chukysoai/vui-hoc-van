@@ -53,11 +53,11 @@ function pickWords(kind, lesson, n, old = 2) {
 }
 
 // Chữ chưa vững hoặc chưa học trước; thêm chữ đến ngày ôn
-function pickLetters(n) {
-  const p = me(); const rank = (x) => { const it = p.items['letter:' + x]; return !it ? 1 : it.due <= day() ? 0 : 2 + it.box; };
+function pickLetters(n, kind = 'letter') {
+  const p = me(); const rank = (x) => { const it = p.items[`${kind}:${x}`]; return !it ? 1 : it.due <= day() ? 0 : 2 + it.box; };
   return ALPHABET.map((a, i) => [rank(a.letter), i, a.letter]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map((x) => x[2]);
 }
-const knows = (p, x) => Boolean(p.items['letter:' + x]?.last);
+const knows = (p, x, kind = 'letter') => Boolean(p.items[`${kind}:${x}`]?.last);
 
 function mastered(p, lesson) {
   const known = lesson.words.filter(([w]) => p.items['read:' + w]?.last).length;

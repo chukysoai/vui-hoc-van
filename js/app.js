@@ -82,33 +82,40 @@ function play(kind, done) {
   return gameTrace([...fresh, ...shuffle(pool.filter((x) => p.traced.includes(x)))].slice(0, 3), done);
 }
 
-// Bảng chữ cái: xem, nghe, đọc và tô từng chữ
+// Bảng chữ cái: chọn cách đọc, chọn chữ thường hay chữ hoa; xem, nghe, đọc và tô từng chữ
+const pickBar = (id, label, opts, now) => `<div class="pickbar" id="${id}" role="group" aria-label="${label}">${opts.map(([v, t, s]) => `<button data-v="${v}" aria-pressed="${v === now}">${t}<small>${s}</small></button>`).join('')}</div>`;
+const readBar = () => pickBar('readas', 'Cách đọc', [['am', 'Đọc âm', 'a, bờ, cờ'], ['ten', 'Đọc tên chữ', 'a, bê, xê']], me().readAs || 'am');
+const onPick = (id, fn) => $$(`#${id} button`).forEach((b) => { b.onclick = () => { fn(b.dataset.v); save(); }; });
 function goAlphabet() {
-  const p = me(); const n = ALPHABET.filter((a) => knows(p, a.letter)).length;
-  screen('abc', `<header class="top"><button class="who" id="back">Quay lại</button><b class="count">Đã nhớ ${n} trên ${ALPHABET.length} chữ</b></header><h1>Bảng chữ cái</h1>
-    <div class="acts"><button class="big" id="read">Con đọc chữ</button><button class="big soft" id="find">Nghe tìm chữ</button><button class="big soft" id="all">Nghe cả bảng</button></div>
-    <div class="abcgrid">${ALPHABET.map((a) => `<button class="cell ${knows(p, a.letter) ? 'known' : ''}" data-l="${a.letter}" aria-label="Chữ ${a.letter}"><b>${a.letter}</b>${drawing(a.letter, 200, true).svg()}</button>`).join('')}</div>`);
+  const p = me(); const kind = p.hoa ? 'upper' : 'letter'; const face = (l) => (p.hoa ? l.toUpperCase() : l);
+  const n = ALPHABET.filter((a) => knows(p, a.letter, kind)).length;
+  screen('abc', `<header class="top"><button class="who" id="back">Quay lại</button><b class="count">Đã nhớ ${n} trên ${ALPHABET.length} ${p.hoa ? 'chữ hoa' : 'chữ thường'}</b></header><h1>Bảng chữ cái</h1>
+    <div class="bars">${pickBar('case', 'Kiểu chữ', [['', 'Chữ thường', 'a b c'], ['1', 'Chữ hoa', 'A B C']], p.hoa ? '1' : '')}${readBar()}</div>
+    <div class="acts"><button class="big" id="read">Con đọc chữ</button><button class="big soft" id="find">Nghe tìm chữ</button><button class="big soft" id="draw">Tô chữ</button><button class="big soft" id="all">Nghe cả bảng</button></div>
+    <div class="abcgrid">${ALPHABET.map((a) => `<button class="cell ${knows(p, a.letter, kind) ? 'known' : ''}" data-l="${a.letter}" aria-label="Chữ ${a.letter}, đọc là ${readOf(a)}"><span><b>${face(a.letter)}</b><small>${readOf(a)}</small></span>${drawing(face(a.letter), 200, true).svg()}</button>`).join('')}</div>`);
   const won = () => { p.food++; save(); goAlphabet(); };
-  $('#back').onclick = goHome; $('#read').onclick = () => gameLetterRead(pickLetters(5), won); $('#find').onclick = () => gameLetterFind(pickLetters(5), won);
+  $('#back').onclick = goHome; $('#read').onclick = () => gameLetterRead(pickLetters(5, kind), won, kind); $('#find').onclick = () => gameLetterFind(pickLetters(5, kind), won, kind);
+  $('#draw').onclick = () => { const all = ALPHABET.map((a) => face(a.letter)); const fresh = all.filter((x) => !p.traced.includes(x)); gameTrace((fresh.length ? fresh : shuffle(all)).slice(0, 3), won); };
+  onPick('case', (v) => { p.hoa = Boolean(v); goAlphabet(); }); onPick('readas', (v) => { p.readAs = v; goAlphabet(); });
   const cells = $$('.cell'); cells.forEach((c) => { c.onclick = () => goLetter(c.dataset.l); });
   $('#all').onclick = async () => {
     const light = (i) => { cells.forEach((c, j) => c.classList.toggle('lit', i === j)); cells[i]?.scrollIntoView({ block: 'nearest' }); };
     if (cells.some((c) => c.classList.contains('lit'))) { hush(); return light(-1); }
-    if (await say(ALPHABET.map((a) => a.sound), light)) light(-1);
+    if (await say(ALPHABET.map(readOf), light)) light(-1);
   };
 }
 function goLetter(x) {
-  const i = ALPHABET.findIndex((a) => a.letter === x); const a = ALPHABET[i];
+  const i = ALPHABET.findIndex((a) => a.letter === x); const a = ALPHABET[i]; const X = x.toUpperCase();
+  const pair = (l, t) => `<div class="pair"><b class="glyph">${l}</b>${drawing(l).svg('', `${t} ${x} viết tay`)}<button class="big soft" data-t="${l}">Tô ${t}</button></div>`;
   screen('abc one', `<header class="top"><button class="who" id="back">Bảng chữ cái</button></header>
-    <div class="glyphs"><b class="glyph">${x.toUpperCase()}</b><b class="glyph">${x}</b>${drawing(x).svg('', `Chữ ${x} viết tay`)}</div>
-    <button class="example" id="word"><span class="pic">${a.pic}</span><span class="word">${marked(a.word, x)}</span></button>
-    <div class="foot"><button class="big" id="snd">Đọc: ${a.sound}</button>${a.name !== a.sound ? `<button class="big soft" id="nm">Tên chữ: ${a.name}</button>` : ''}<button class="big soft" id="tr">Tô chữ này</button></div>
+    <div class="glyphs">${pair(X, 'chữ hoa')}${pair(x, 'chữ thường')}</div>
+    <div class="foot"><button class="big ${readOf(a) === a.sound ? '' : 'soft'}" id="snd">Âm: ${a.sound}</button><button class="big ${readOf(a) === a.name ? '' : 'soft'}" id="nm">Tên chữ: ${a.name}</button><button class="example" id="word"><span class="pic">${a.pic}</span><span class="word">${marked(a.word, x)}</span></button></div>
     <div class="foot"><button class="big soft" id="prev">Chữ trước</button><button class="big soft" id="nxt">Chữ sau</button></div>`);
   const go = (d) => goLetter(ALPHABET[(i + d + ALPHABET.length) % ALPHABET.length].letter);
   $('#back').onclick = goAlphabet; $('#prev').onclick = () => go(-1); $('#nxt').onclick = () => go(1);
-  $('#snd').onclick = () => say(a.sound); if ($('#nm')) $('#nm').onclick = () => say(a.name); $('#word').onclick = () => say(a.word);
-  $('#tr').onclick = () => gameTrace([x], () => { me().food++; save(); goLetter(x); });
-  say([a.sound, a.word]);
+  $('#snd').onclick = () => say(a.sound); $('#nm').onclick = () => say(a.name); $('#word').onclick = () => say(a.word);
+  $$('[data-t]').forEach((b) => { b.onclick = () => gameTrace([b.dataset.t], () => { me().food++; save(); goLetter(x); }); });
+  say([readOf(a), a.word]);
 }
 
 // Một buổi học: tô chữ mới, ghép vần, từ vựng, chọn chữ, đọc cùng người lớn
@@ -142,6 +149,7 @@ function goGate() {
 
 const TIPS = {
   letter: ['Chữ cái', 'Mỗi ngày chọn 2 hoặc 3 chữ, cùng con tìm chữ đó trên sách, biển hiệu, hộp sữa.'],
+  upper: ['Chữ hoa', 'Đặt chữ hoa cạnh chữ thường, cho con nối từng cặp. Tên của con là chữ hoa dễ nhớ nhất.'],
   blend: ['Ghép vần', 'Đánh vần chậm cùng con, chỉ tay vào từng phần rồi nối nhanh dần.'],
   vocab: ['Từ vựng', 'Chỉ vật thật trong nhà và hỏi "Đây là gì?", rồi cùng đặt một câu.'],
   spell: ['Chính tả', 'Cho con nhìn chữ, che lại, viết ra giấy, rồi mở ra so.'],

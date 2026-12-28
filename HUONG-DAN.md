@@ -18,9 +18,11 @@ Ai có địa chỉ cũng mở được ứng dụng trống, nhưng không th�
 
 ## Bảng chữ cái
 Ở "Chơi tự do" > "Bảng chữ cái":
-- Chạm một chữ để nghe âm, tên chữ, từ ví dụ và tô chữ đó.
+- Chọn "Chữ thường" hoặc "Chữ hoa". Tiến độ của hai loại được ghi riêng.
+- Chọn "Đọc âm" (a, bờ, cờ) hoặc "Đọc tên chữ" (a, bê, xê). Nên theo đúng cách cô giáo đang dạy. Ghép vần luôn dùng âm.
+- Chạm một chữ để xem chữ hoa cạnh chữ thường, nghe âm, tên chữ, từ ví dụ và tô chữ.
 - "Con đọc chữ": con đọc trước, mở ra nghe, rồi người lớn bấm "Đọc đúng" hoặc "Chưa nhớ". Mỗi lượt 5 chữ, ưu tiên chữ chưa vững.
-- "Nghe tìm chữ": nghe âm rồi chọn chữ. Ô màu xanh là chữ con làm đúng ở lần gần nhất.
+- "Nghe tìm chữ": nghe rồi chọn chữ. Ô màu xanh là chữ con làm đúng ở lần gần nhất.
 
 ## Giọng đọc
 Thứ tự dùng: giọng người nhà thu, rồi tệp giọng máy trong `audio`, rồi giọng tiếng Việt có sẵn trên iPad.
