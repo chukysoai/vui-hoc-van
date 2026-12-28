@@ -11,19 +11,25 @@
 Ai có địa chỉ cũng mở được ứng dụng trống, nhưng không thấy tên, tiến độ hay bản thu của nhà bạn: những thứ đó chỉ nằm trên iPad.
 
 ## Một buổi học (khoảng 10-15 phút)
-- Tô chữ (khi có chữ mới), ghép vần, nghe chọn hình, nhớ từ, chọn chữ đúng, rồi đọc cùng người lớn.
+- Tô chữ và nghe tìm chữ (ở các bài học chữ), ghép vần, nghe chọn hình, nhớ từ, chọn chữ đúng, rồi đọc cùng người lớn.
 - Khi con đọc: chờ khoảng 5 giây rồi mới gợi ý. Bấm "Cần luyện thêm" nếu con đọc sai hoặc phải nhắc.
 - Từ làm sai sẽ quay lại trong buổi và vào mục "Cần luyện" cho tới khi con làm đúng vào một ngày khác.
 - Đọc đúng ít nhất 80% số từ của bài thì lần sau sang bài mới. Bạn đổi bài bằng cách chạm vào "Đường học".
 
+## Bảng chữ cái
+Ở "Chơi tự do" > "Bảng chữ cái":
+- Chạm một chữ để nghe âm, tên chữ, từ ví dụ và tô chữ đó.
+- "Con đọc chữ": con đọc trước, mở ra nghe, rồi người lớn bấm "Đọc đúng" hoặc "Chưa nhớ". Mỗi lượt 5 chữ, ưu tiên chữ chưa vững.
+- "Nghe tìm chữ": nghe âm rồi chọn chữ. Ô màu xanh là chữ con làm đúng ở lần gần nhất.
+
 ## Giọng đọc
 Thứ tự dùng: giọng người nhà thu, rồi tệp giọng máy trong `audio`, rồi giọng tiếng Việt có sẵn trên iPad.
 
-- Thu giọng: Người lớn > Thu giọng người nhà. Nên thu trước ba nhóm Âm, Vần, Tên dấu (54 mục ngắn).
+- Thu giọng: Người lớn > Thu giọng người nhà. Nên thu trước bốn nhóm Âm, Vần, Tên dấu, Bảng chữ cái (80 mục ngắn).
 - Giọng iPad: Cài đặt > Trợ năng > Nội dung được đọc > Giọng nói > Tiếng Việt (tên mục có thể khác theo phiên bản).
 - Tạo giọng máy: xem đầu tệp `tools/tao_giong.py`.
 
 ## Lưu ý
 - Dữ liệu nằm trên iPad. Xóa biểu tượng hoặc xóa dữ liệu Safari có thể làm mất, nên tải bản sao lưu mỗi tháng.
-- Nét tô là chữ in đơn giản, không phải mẫu chữ viết thường của Bộ GD&ĐT; tập viết đẹp vẫn nên luyện trên vở.
+- Nét tô theo mẫu chữ viết thường tiểu học (Quyết định 31/2002/QĐ-BGD&ĐT), có số thứ tự và chiều nét. Tô bằng ngón tay giúp nhớ mặt chữ và thứ tự nét; cầm bút vẫn cần luyện trên vở.
 - Thêm từ hoặc câu: sửa `js/content.js`, rồi đổi `VERSION` trong `sw.js` để iPad tải bản mới.

@@ -44,7 +44,7 @@ function goPlacement(at = 0) {
   $('#go').onclick = () => ($$('.option[aria-pressed=true]').length >= 4 ? goPlacement(at + 1) : finishAt(s.fail));
 }
 
-const FREE = [['blend', 'Ghép vần', '🧩'], ['listen', 'Nghe chọn hình', '👂'], ['flip', 'Lật thẻ', '🃏'], ['recall', 'Nhớ từ', '💭'], ['spell', 'Chọn chữ đúng', '✏️'], ['trace', 'Tô chữ', '☝️'], ['read', 'Đọc cùng nhau', '📖']];
+const FREE = [['abc', 'Bảng chữ cái', '🔤'], ['blend', 'Ghép vần', '🧩'], ['listen', 'Nghe chọn hình', '👂'], ['flip', 'Lật thẻ', '🃏'], ['recall', 'Nhớ từ', '💭'], ['spell', 'Chọn chữ đúng', '✏️'], ['trace', 'Tô chữ', '☝️'], ['read', 'Đọc cùng nhau', '📖']];
 
 function goHome() {
   const p = me(); if (!p) return goPick(); const now = lessonNow(); const today = p.minutes[day()] || 0;
@@ -65,11 +65,12 @@ function goHome() {
     food();
   };
   $$('.spot').forEach((b) => { b.onclick = () => { p.lesson = b.dataset.id; save(); const y = scrollY; goHome(); scrollTo(0, y); }; });
-  $$('.toy').forEach((b) => { b.onclick = () => play(b.dataset.k, () => { p.food++; save(); goHome(); }); });
+  $$('.toy').forEach((b) => { b.onclick = () => (b.dataset.k === 'abc' ? goAlphabet() : play(b.dataset.k, () => { p.food++; save(); goHome(); })); });
 }
 
 function play(kind, done) {
   const l = lessonNow(); const p = me();
+  if (kind === 'letters') return gameLetterFind(pickLetters(4), done);
   if (kind === 'blend') return gameBlend(pickWords('blend', l, 5), done);
   if (kind === 'listen') return gameListen(pickWords('vocab', l, 4), done);
   if (kind === 'recall') return gameRecall(pickWords('vocab', l, 3, 1), done);
@@ -81,10 +82,39 @@ function play(kind, done) {
   return gameTrace([...fresh, ...shuffle(pool.filter((x) => p.traced.includes(x)))].slice(0, 3), done);
 }
 
+// Bảng chữ cái: xem, nghe, đọc và tô từng chữ
+function goAlphabet() {
+  const p = me(); const n = ALPHABET.filter((a) => knows(p, a.letter)).length;
+  screen('abc', `<header class="top"><button class="who" id="back">Quay lại</button><b class="count">Đã nhớ ${n} trên ${ALPHABET.length} chữ</b></header><h1>Bảng chữ cái</h1>
+    <div class="acts"><button class="big" id="read">Con đọc chữ</button><button class="big soft" id="find">Nghe tìm chữ</button><button class="big soft" id="all">Nghe cả bảng</button></div>
+    <div class="abcgrid">${ALPHABET.map((a) => `<button class="cell ${knows(p, a.letter) ? 'known' : ''}" data-l="${a.letter}" aria-label="Chữ ${a.letter}"><b>${a.letter}</b>${drawing(a.letter, 200, true).svg()}</button>`).join('')}</div>`);
+  const won = () => { p.food++; save(); goAlphabet(); };
+  $('#back').onclick = goHome; $('#read').onclick = () => gameLetterRead(pickLetters(5), won); $('#find').onclick = () => gameLetterFind(pickLetters(5), won);
+  const cells = $$('.cell'); cells.forEach((c) => { c.onclick = () => goLetter(c.dataset.l); });
+  $('#all').onclick = async () => {
+    const light = (i) => { cells.forEach((c, j) => c.classList.toggle('lit', i === j)); cells[i]?.scrollIntoView({ block: 'nearest' }); };
+    if (cells.some((c) => c.classList.contains('lit'))) { hush(); return light(-1); }
+    if (await say(ALPHABET.map((a) => a.sound), light)) light(-1);
+  };
+}
+function goLetter(x) {
+  const i = ALPHABET.findIndex((a) => a.letter === x); const a = ALPHABET[i];
+  screen('abc one', `<header class="top"><button class="who" id="back">Bảng chữ cái</button></header>
+    <div class="glyphs"><b class="glyph">${x.toUpperCase()}</b><b class="glyph">${x}</b>${drawing(x).svg('', `Chữ ${x} viết tay`)}</div>
+    <button class="example" id="word"><span class="pic">${a.pic}</span><span class="word">${marked(a.word, x)}</span></button>
+    <div class="foot"><button class="big" id="snd">Đọc: ${a.sound}</button>${a.name !== a.sound ? `<button class="big soft" id="nm">Tên chữ: ${a.name}</button>` : ''}<button class="big soft" id="tr">Tô chữ này</button></div>
+    <div class="foot"><button class="big soft" id="prev">Chữ trước</button><button class="big soft" id="nxt">Chữ sau</button></div>`);
+  const go = (d) => goLetter(ALPHABET[(i + d + ALPHABET.length) % ALPHABET.length].letter);
+  $('#back').onclick = goAlphabet; $('#prev').onclick = () => go(-1); $('#nxt').onclick = () => go(1);
+  $('#snd').onclick = () => say(a.sound); if ($('#nm')) $('#nm').onclick = () => say(a.name); $('#word').onclick = () => say(a.word);
+  $('#tr').onclick = () => gameTrace([x], () => { me().food++; save(); goLetter(x); });
+  say([a.sound, a.word]);
+}
+
 // Một buổi học: tô chữ mới, ghép vần, từ vựng, chọn chữ, đọc cùng người lớn
 function goSession() {
   const p = me(); const l = lessonNow(); const started = l.id;
-  const plan = [...(l.letters.some((x) => !p.traced.includes(x)) ? ['trace'] : []), 'blend', 'listen', 'recall', 'spell', 'read'];
+  const plan = [...(l.letters.some((x) => !p.traced.includes(x)) ? ['trace'] : []), ...(l.letters.length ? ['letters'] : []), 'blend', 'listen', 'recall', 'spell', 'read'];
   const go = (i) => {
     if (i < plan.length) return play(plan[i], () => { p.food++; save(); i + 1 < plan.length ? rest(i + 1) : go(i + 1); });
     p.sessions[started] = (p.sessions[started] || 0) + 1;
@@ -111,6 +141,7 @@ function goGate() {
 }
 
 const TIPS = {
+  letter: ['Chữ cái', 'Mỗi ngày chọn 2 hoặc 3 chữ, cùng con tìm chữ đó trên sách, biển hiệu, hộp sữa.'],
   blend: ['Ghép vần', 'Đánh vần chậm cùng con, chỉ tay vào từng phần rồi nối nhanh dần.'],
   vocab: ['Từ vựng', 'Chỉ vật thật trong nhà và hỏi "Đây là gì?", rồi cùng đặt một câu.'],
   spell: ['Chính tả', 'Cho con nhìn chữ, che lại, viết ra giấy, rồi mở ra so.'],
@@ -136,7 +167,7 @@ function goAdult() {
       const d = JSON.parse(await e.target.files[0].text());
       if (d.app !== KEY || !Array.isArray(d.state?.profiles)) throw 0;
       if (!confirm(`Thay dữ liệu trên iPad này bằng bản sao lưu có ${d.state.profiles.length} bé?`)) return;
-      state = d.state; save();
+      state = d.state; state.profiles.forEach(upgrade); save();
       for (const [k, v] of Object.entries(d.recordings || {})) if (String(v).startsWith('data:audio/')) await recPut(k, v);
       recorded = await recAll(); goPick(); toast('Đã mở bản sao lưu.');
     } catch { toast('Tệp này không phải bản sao lưu của ứng dụng.'); }
@@ -150,7 +181,7 @@ const stopMic = () => { mic?.getTracks().forEach((t) => t.stop()); mic = null; }
 function goRecord(g = 0) {
   const groups = soundGroups(); const grp = groups[g]; let recorder = null;
   screen('adultpage', `<header class="top"><button class="who" id="back">Xong</button></header><h1>Thu giọng người nhà</h1>
-    <p>Chạm "Thu", đọc rõ một lần, rồi chạm "Dừng". Nên thu trước ba nhóm Âm, Vần và Tên dấu. Bản thu của bạn được dùng thay giọng máy.</p>
+    <p>Chạm "Thu", đọc rõ một lần, rồi chạm "Dừng". Nên thu trước các nhóm Âm, Vần, Tên dấu và Bảng chữ cái. Bản thu của bạn được dùng thay giọng máy.</p>
     <div class="tabs">${groups.map((x, i) => `<button class="who ${i === g ? 'sel' : ''}" data-i="${i}">${x.name} ${x.items.filter((t) => recorded[t]).length}/${x.items.length}</button>`).join('')}</div>
     <div class="recs">${grp.items.map((t, i) => `<div class="recrow ${recorded[t] ? 'has' : ''}" data-i="${i}"><b>${esc(t)}</b><button class="small r">Thu</button><button class="small p">Nghe</button><button class="small d" ${recorded[t] ? '' : 'hidden'}>Xóa</button></div>`).join('')}</div>`);
   $('#back').onclick = () => { if (recorder?.state === 'recording') recorder.stop(); stopMic(); goAdult(); };

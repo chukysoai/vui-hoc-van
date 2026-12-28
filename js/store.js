@@ -4,9 +4,11 @@ const DAYS = [0, 1, 2, 4, 7, 14]; // số ngày chờ trước khi ôn lại, th
 let state = load();
 
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.profiles)) return s; } catch { /* dữ liệu hỏng: bắt đầu mới */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.profiles)) { s.profiles.forEach(upgrade); return s; } } catch { /* dữ liệu hỏng: bắt đầu mới */ }
   return { profiles: [], current: null };
 }
+// Mẫu chữ tô đã đổi sang chữ viết tiểu học: cho bé tô lại từ đầu.
+function upgrade(p) { if (p.hand !== 2) { p.hand = 2; p.traced = []; } }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Bộ nhớ iPad đầy, chưa lưu được tiến độ.'); }
 }
@@ -17,7 +19,7 @@ function day(offset = 0) {
 const me = () => state.profiles.find((p) => p.id === state.current);
 
 function addProfile(name, pet) {
-  const p = { id: 'b' + Date.now().toString(36), name, pet, lesson: 'l1', placed: false, items: {}, traced: [], sessions: {}, food: 0, fed: 0, minutes: {} };
+  const p = { id: 'b' + Date.now().toString(36), name, pet, lesson: 'l1', placed: false, hand: 2, items: {}, traced: [], sessions: {}, food: 0, fed: 0, minutes: {} };
   state.profiles.push(p); state.current = p.id; save(); return p;
 }
 
@@ -49,6 +51,13 @@ function pickWords(kind, lesson, n, old = 2) {
   const extra = shuffle(due).slice(0, old);
   return shuffle([...now.slice(0, n - extra.length), ...extra]);
 }
+
+// Chữ chưa vững hoặc chưa học trước; thêm chữ đến ngày ôn
+function pickLetters(n) {
+  const p = me(); const rank = (x) => { const it = p.items['letter:' + x]; return !it ? 1 : it.due <= day() ? 0 : 2 + it.box; };
+  return ALPHABET.map((a, i) => [rank(a.letter), i, a.letter]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map((x) => x[2]);
+}
+const knows = (p, x) => Boolean(p.items['letter:' + x]?.last);
 
 function mastered(p, lesson) {
   const known = lesson.words.filter(([w]) => p.items['read:' + w]?.last).length;

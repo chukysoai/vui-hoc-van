@@ -27,6 +27,8 @@ const LESSONS = [
     sentences: ['Bé tặng mẹ hoa.', 'Thuyền đi trên sông.', 'Mèo con đi ra hồ.', 'Bướm bay trên hoa.', 'Mèo chạy theo bướm.', 'Mẹ đưa mèo về nhà.'] },
 ];
 
+if (typeof require !== 'undefined') globalThis.ALPHABET = require('./letters.js').ALPHABET; // khi chạy bằng Node
+
 // Cách gọi âm khi đánh vần.
 const ONSET_SOUND = {
   b: 'bờ', c: 'cờ', ch: 'chờ', d: 'dờ', đ: 'đờ', g: 'gờ', gh: 'gờ', gi: 'giờ', h: 'hờ', k: 'ca', kh: 'khờ',
@@ -122,7 +124,7 @@ function spellingChoices(word) {
 
 const PROMPTS = {
   listenPick: 'Nghe rồi chọn hình.', blend: 'Ghép lại thành tiếng.', recall: 'Đây là gì?',
-  spell: 'Chọn chữ viết đúng.', trace: 'Tô theo nét chữ.', read: 'Con đọc to nhé.', flip: 'Tìm hình và chữ đi với nhau.',
+  spell: 'Chọn chữ viết đúng.', trace: 'Tô theo nét chữ.', letterRead: 'Con đọc chữ này nhé.', letterFind: 'Nghe rồi tìm chữ.', read: 'Con đọc to nhé.', flip: 'Tìm hình và chữ đi với nhau.',
   good: 'Giỏi lắm!', again: 'Mình thử lại nhé.', done: 'Con học xong rồi!',
 };
 
@@ -144,37 +146,10 @@ function soundGroups() {
     { name: 'Tên dấu', core: true, items: tones },
     { name: 'Từ', items: w },
     { name: 'Tiếng chưa có dấu', items: mid },
+    { name: 'Bảng chữ cái', core: true, items: uniq(ALPHABET.flatMap((a) => [a.sound, a.name, a.word])).filter((x) => !seen.has(x) && !mid.includes(x)) },
     { name: 'Câu', items: LESSONS.flatMap((l) => l.sentences) },
     { name: 'Lời dẫn', items: Object.values(PROMPTS) },
   ];
 }
 
-// Nét chữ để tô, vẽ trong khung 200 x 300: dòng kẻ trên y=110, dòng kẻ dưới y=210.
-const O = 'M100 110 C65 110 50 135 50 160 C50 185 65 210 100 210 C135 210 150 185 150 160 C150 135 135 110 100 110';
-const HAT = 'M75 88 L100 65 L125 88';
-const STROKES = {
-  a: [O, 'M150 110 L150 190 C150 205 158 210 170 206'],
-  b: ['M60 30 L60 210', 'M60 150 C70 105 150 100 150 160 C150 220 70 215 60 170'],
-  c: ['M145 130 C125 100 55 100 55 160 C55 220 125 220 145 190'],
-  d: [O, 'M150 30 L150 210'],
-  đ: [O, 'M150 30 L150 210', 'M120 60 L180 60'],
-  e: ['M55 160 L145 160 C145 95 55 95 55 160 C55 220 125 220 145 190'],
-  ê: ['M55 160 L145 160 C145 95 55 95 55 160 C55 220 125 220 145 190', HAT],
-  g: [O, 'M150 110 L150 250 C150 290 80 295 60 265'],
-  h: ['M60 30 L60 210', 'M60 150 C75 100 145 95 145 150 L145 210'],
-  i: ['M100 110 L100 210', 'M100 66 L100 76'],
-  k: ['M60 30 L60 210', 'M140 110 L62 165', 'M85 150 L145 210'],
-  l: ['M95 30 L95 185 C95 206 108 211 124 206'],
-  m: ['M40 110 L40 210', 'M40 145 C50 105 100 100 100 145 L100 210', 'M100 145 C110 105 160 100 160 145 L160 210'],
-  n: ['M60 110 L60 210', 'M60 150 C75 100 145 95 145 150 L145 210'],
-  o: [O], ô: [O, HAT], ơ: [O, 'M140 124 C165 122 170 104 160 90'],
-  p: ['M60 110 L60 290', 'M60 150 C70 105 150 100 150 160 C150 220 70 215 60 170'],
-  r: ['M70 110 L70 210', 'M70 150 C80 115 110 105 135 118'],
-  s: ['M140 130 C120 100 60 105 65 135 C70 165 145 155 145 185 C145 218 75 220 55 190'],
-  t: ['M95 60 L95 185 C95 208 115 212 132 204', 'M65 110 L130 110'],
-  u: ['M60 110 L60 165 C60 225 140 220 140 165', 'M140 110 L140 210'],
-  v: ['M55 110 L100 210 L145 110'],
-  x: ['M60 110 L140 210', 'M140 110 L60 210'],
-};
-
-if (typeof module !== 'undefined') module.exports = { LESSONS, STROKES, ONSET_SOUND, parse, compose, sayable, spellSteps, spellingChoices, soundGroups, PROMPTS };
+if (typeof module !== 'undefined') module.exports = { LESSONS, ONSET_SOUND, parse, compose, sayable, spellSteps, spellingChoices, soundGroups, PROMPTS };
