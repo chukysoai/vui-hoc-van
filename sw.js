@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa ứng dụng, để iPad tải bản mới.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'js/content.js', 'js/letters.js', 'js/store.js', 'js/sound.js',
   'js/pet.js', 'js/games.js', 'js/app.js', 'audio/manifest.json', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

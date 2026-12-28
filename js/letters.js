@@ -92,7 +92,7 @@ const ALPHABET = [
   ['k', 'ca', 'ca', 'kẹo', '🍬'], ['l', 'lờ', 'e lờ', 'lá', '🍃'], ['m', 'mờ', 'em mờ', 'mèo', '🐈'], ['n', 'nờ', 'en nờ', 'nón', '👒'],
   ['o', 'o', 'o', 'ong', '🐝'], ['ô', 'ô', 'ô', 'ô tô', '🚗'], ['ơ', 'ơ', 'ơ', 'ớt', '🌶️'], ['p', 'pờ', 'pê', 'pin', '🔋'],
   ['q', 'quờ', 'quy', 'quà', '🎁'], ['r', 'rờ', 'e rờ', 'rắn', '🐍'], ['s', 'sờ', 'ét xì', 'sao', '⭐'], ['t', 'tờ', 'tê', 'táo', '🍎'],
-  ['u', 'u', 'u', 'ủng', '👢'], ['ư', 'ư', 'ư', 'ướt', '💦'], ['v', 'vờ', 'vê', 'vịt', '🦆'], ['x', 'xờ', 'ích xì', 'xe', '🚲'], ['y', 'i', 'i dài', 'y tá', '👩‍⚕️'],
+  ['u', 'u', 'u', 'ủng', '👢'], ['ư', 'ư', 'ư', 'ướt', '💦'], ['v', 'vờ', 'vê', 'vịt', '🦆'], ['x', 'xờ', 'ích xì', 'xe', '🚲'], ['y', 'y dài', 'y dài', 'yêu', '❤️'],
 ].map(([letter, sound, name, word, pic]) => ({ letter, sound, name, word, pic }));
 // Hai cách đọc bảng chữ cái: đọc âm (a, bờ, cờ) để ghép vần, hoặc đọc tên chữ (a, bê, xê).
 const readOf = (a) => (me()?.readAs === 'ten' ? a.name : a.sound);

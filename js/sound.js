@@ -9,6 +9,8 @@ const soundReady = Promise.all([
 ]);
 
 const viVoice = () => ('speechSynthesis' in window ? speechSynthesis.getVoices().find((v) => /^vi\b/i.test(v.lang)) : null);
+// Giọng iPad tự đọc chữ y đứng một mình thành "y dài", nên chỉ gửi chữ y.
+const DEVICE = { 'y dài': 'y' };
 const canSay = (text) => Boolean(recorded[text] || files[text] || viVoice());
 
 function hush() {
@@ -36,7 +38,7 @@ async function playOne(text) {
     }
     const v = viVoice();
     if (!v) return end(false);
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(DEVICE[text] || text);
     u.voice = v; u.lang = v.lang; u.rate = 0.8; u.onend = () => end(true); u.onerror = () => end(false);
     speechSynthesis.speak(u);
   });

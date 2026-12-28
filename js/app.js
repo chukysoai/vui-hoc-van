@@ -109,11 +109,11 @@ function goLetter(x) {
   const pair = (l, t) => `<div class="pair"><b class="glyph">${l}</b>${drawing(l).svg('', `${t} ${x} viết tay`)}<button class="big soft" data-t="${l}">Tô ${t}</button></div>`;
   screen('abc one', `<header class="top"><button class="who" id="back">Bảng chữ cái</button></header>
     <div class="glyphs">${pair(X, 'chữ hoa')}${pair(x, 'chữ thường')}</div>
-    <div class="foot"><button class="big ${readOf(a) === a.sound ? '' : 'soft'}" id="snd">Âm: ${a.sound}</button><button class="big ${readOf(a) === a.name ? '' : 'soft'}" id="nm">Tên chữ: ${a.name}</button><button class="example" id="word"><span class="pic">${a.pic}</span><span class="word">${marked(a.word, x)}</span></button></div>
+    <div class="foot">${a.sound === a.name ? `<button class="big" id="snd">Đọc: ${a.sound}</button>` : `<button class="big ${readOf(a) === a.sound ? '' : 'soft'}" id="snd">Âm: ${a.sound}</button><button class="big ${readOf(a) === a.name ? '' : 'soft'}" id="nm">Tên chữ: ${a.name}</button>`}<button class="example" id="word"><span class="pic">${a.pic}</span><span class="word">${marked(a.word, x)}</span></button></div>
     <div class="foot"><button class="big soft" id="prev">Chữ trước</button><button class="big soft" id="nxt">Chữ sau</button></div>`);
   const go = (d) => goLetter(ALPHABET[(i + d + ALPHABET.length) % ALPHABET.length].letter);
   $('#back').onclick = goAlphabet; $('#prev').onclick = () => go(-1); $('#nxt').onclick = () => go(1);
-  $('#snd').onclick = () => say(a.sound); $('#nm').onclick = () => say(a.name); $('#word').onclick = () => say(a.word);
+  $('#snd').onclick = () => say(a.sound); if ($('#nm')) $('#nm').onclick = () => say(a.name); $('#word').onclick = () => say(a.word);
   $$('[data-t]').forEach((b) => { b.onclick = () => gameTrace([b.dataset.t], () => { me().food++; save(); goLetter(x); }); });
   say([readOf(a), a.word]);
 }
