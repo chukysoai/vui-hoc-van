@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa ứng dụng, để iPad tải bản mới. Đổi cả APP_VERSION trong js/app.js.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'js/content.js', 'js/letters.js', 'js/store.js', 'js/sound.js',
   'js/pet.js', 'js/games.js', 'js/app.js', 'audio/manifest.json', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
