@@ -1,5 +1,5 @@
 // Các màn hình: chọn bé, xếp mức, trang chính, buổi học, người lớn, thu âm.
-const APP_VERSION = 'v7'; // giống VERSION trong sw.js
+const APP_VERSION = 'v8'; // giống VERSION trong sw.js
 const lessonNow = () => LESSONS.find((l) => l.id === me().lesson) || LESSONS[0];
 function screen(cls, html) { hush(); app.className = cls; app.innerHTML = html; scrollTo(0, 0); }
 
