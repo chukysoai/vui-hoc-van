@@ -3,6 +3,10 @@ const player = new Audio();
 let recorded = {}; let files = {}; const blobs = {};
 let turn = 0; let finish = null;
 
+// Safari chỉ cho phát tệp âm thanh sau khi trình phát đã chạy trong một lần chạm.
+const SILENCE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
+addEventListener('click', () => { player.src = SILENCE; player.play().catch(() => {}); }, { capture: true, once: true });
+
 const soundReady = Promise.all([
   recAll().then((r) => { recorded = r; }).catch(() => {}),
   fetch('audio/manifest.json').then((r) => r.json()).then((m) => { files = m; }).catch(() => {}),

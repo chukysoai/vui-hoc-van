@@ -1,11 +1,17 @@
 // Các màn hình: chọn bé, xếp mức, trang chính, buổi học, người lớn, thu âm.
+const APP_VERSION = 'v5'; // giống VERSION trong sw.js
 const lessonNow = () => LESSONS.find((l) => l.id === me().lesson) || LESSONS[0];
 function screen(cls, html) { hush(); app.className = cls; app.innerHTML = html; scrollTo(0, 0); }
+
+// Có bản mới thì tự mở lại, nhưng chỉ khi bé đang ở trang chọn bé hoặc trang chính.
+let newer = false;
+function freshen() { if (newer && ['pick', 'home'].includes(app.className)) { newer = false; location.reload(); } }
 
 function goPick() {
   screen('pick', `<h1>Hôm nay ai học?</h1><div class="kids">
     ${state.profiles.map((p) => `<button class="kid" data-id="${p.id}">${petSVG(p.pet, p.fed)}<b>${esc(p.name)}</b></button>`).join('')}
-    <button class="kid add" id="add"><span class="plus">+</span><b>Thêm bé</b></button></div>`);
+    <button class="kid add" id="add"><span class="plus">+</span><b>Thêm bé</b></button></div><p class="version">Phiên bản ${APP_VERSION.slice(1)}</p>`);
+  freshen();
   $$('.kid[data-id]').forEach((b) => { b.onclick = () => { state.current = b.dataset.id; save(); me().placed ? goHome() : goPlacement(); }; });
   $('#add').onclick = goNew;
 }
@@ -55,6 +61,7 @@ function goHome() {
       <p class="food" id="food"></p></div></section>
     <section class="map"><h2>Đường học</h2><div class="path">${LESSONS.map((l) => `<button class="spot ${l.id === p.lesson ? 'now' : ''} ${mastered(p, l) ? 'ok' : ''}" data-id="${l.id}"><b>${mastered(p, l) ? '⭐' : LESSONS.indexOf(l) + 1}</b><span>${l.title}</span></button>`).join('')}</div>
     <h2>Chơi tự do</h2><div class="free">${FREE.map(([k, n, e]) => `<button class="toy" data-k="${k}"><span>${e}</span>${n}</button>`).join('')}</div></section>`);
+  freshen();
   const food = () => { $('#food').textContent = p.food ? `Con có ${p.food} ${PETS[p.pet].food}. Chạm vào ${PETS[p.pet].name.toLowerCase()} để cho ăn.` : `Học xong một phần thì có ${PETS[p.pet].food} cho ${PETS[p.pet].name.toLowerCase()}.`; };
   food();
   soundReady.then(() => setTimeout(() => { if (!canSay('bà')) toast('iPad chưa có giọng đọc tiếng Việt. Người lớn xem mục Giọng đọc.'); }, 800));
@@ -216,5 +223,11 @@ function goRecord(g = 0) {
 }
 
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  let running = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (running) { newer = true; freshen(); } running = true; });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
 state.profiles.length ? goPick() : goNew();
