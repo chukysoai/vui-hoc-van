@@ -11,6 +11,8 @@ function colored(word) {
   return `<span class="on">${esc(flat.slice(0, p.onset.length).join(''))}</span><span class="ri">${esc(flat.slice(p.onset.length).join(''))}</span>`;
 }
 
+let leave = () => goHome(); // nút ✕ đưa về đâu: trang chính hoặc trang bài đang học
+
 // Khung chung của một trò
 function stage(title, body, at, total, onListen) {
   const pct = Math.round((at / total) * 100);
@@ -19,7 +21,7 @@ function stage(title, body, at, total, onListen) {
     <div class="progress" role="progressbar" aria-label="Tiến độ" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <button class="round listen" id="listen" aria-label="Nghe lại">🔊</button></header>
     <h1 class="ask">${title}</h1><section class="board">${body}</section><footer class="foot" id="foot"></footer>`;
-  $('#quit').onclick = () => { hush(); goHome(); };
+  $('#quit').onclick = () => { hush(); leave(); };
   $('#listen').onclick = onListen;
 }
 
@@ -113,7 +115,7 @@ function dragOrTap(el, drop) {
 function gameListen(words, done) {
   runRounds(words, (word, at, total, next) => {
     const l = LESSONS.indexOf(lessonOf(word)); let clean = true; let solved = false;
-    const pool = LESSONS.slice(Math.max(0, l - 1), Math.max(2, l + 1)).flatMap((x) => x.words.map((w) => w[0])).filter((w) => w !== word);
+    const pool = LESSONS.slice(Math.max(0, l - 1), Math.max(2, l + 1)).flatMap((x) => x.words.map((w) => w[0])).filter((w) => southWord(w) !== southWord(word));
     const opts = shuffle([word, ...shuffle(pool).slice(0, 3)]);
     const hear = () => say(word);
     stage(PROMPTS.listenPick, `<p class="result" id="shown">${canSay(word) ? '' : colored(word)}</p>

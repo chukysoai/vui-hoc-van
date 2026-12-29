@@ -1,5 +1,5 @@
 // Các màn hình: chọn bé, xếp mức, trang chính, buổi học, người lớn, thu âm.
-const APP_VERSION = 'v8'; // giống VERSION trong sw.js
+const APP_VERSION = 'v9'; // giống VERSION trong sw.js
 const lessonNow = () => LESSONS.find((l) => l.id === me().lesson) || LESSONS[0];
 function screen(cls, html) { hush(); app.className = cls; app.innerHTML = html; scrollTo(0, 0); }
 
@@ -32,7 +32,8 @@ const PLACEMENT = [
   { ask: 'Bé đọc tên âm của các chữ này', items: ['a', 'b', 'c', 'o', 'ê'], fail: 'l1' },
   { ask: 'Bé đọc các tiếng này', items: ['bé', 'cỏ', 'lá', 'gà', 'thỏ'], fail: 'l2' },
   { ask: 'Bé đọc các tiếng có vần', items: ['khăn', 'nón', 'đèn', 'cân', 'pin'], fail: 'l6' },
-  { ask: 'Bé đọc các tiếng khó hơn', items: ['trăng', 'mắt', 'sữa', 'chuối', 'thuyền'], fail: 'l7' },
+  { ask: 'Bé đọc các tiếng khó hơn', items: ['trăng', 'bánh', 'mắt', 'sách', 'hộp'], fail: 'l7' },
+  { ask: 'Bé đọc các tiếng khó nhất', items: ['chuông', 'viết', 'hươu', 'khoai', 'tuyết'], fail: 'd1' },
 ];
 function goPlacement(at = 0) {
   const s = PLACEMENT[at];
@@ -41,7 +42,7 @@ function goPlacement(at = 0) {
     screen('new', `<div class="center">${petSVG(p.pet, p.fed)}<h1>${esc(p.name)} bắt đầu từ bài "${l.title}"</h1><p>${l.stage}. Người lớn có thể đổi bài bất cứ lúc nào.</p><div class="foot"><button class="big" id="go">Vào học</button></div></div>`);
     $('#go').onclick = goHome;
   };
-  if (!s) return finishAt('l8');
+  if (!s) return finishAt('k1');
   screen('new', `<div class="center"><p class="adult">Dành cho người lớn, phần ${at + 1} trên ${PLACEMENT.length}</p><h1>${s.ask}</h1><p>Chạm vào ô bé đọc được. Không gợi ý trước.</p>
     <div class="options">${s.items.map((x) => `<button class="option" aria-pressed="false">${x}</button>`).join('')}</div>
     <div class="foot"><button class="big soft" id="skip">Bỏ qua, học từ đầu</button><button class="big" id="go">Xong phần này</button></div></div>`);
@@ -51,42 +52,73 @@ function goPlacement(at = 0) {
 }
 
 const FREE = [['abc', 'Bảng chữ cái', '🔤'], ['blend', 'Ghép vần', '🧩'], ['listen', 'Nghe chọn hình', '👂'], ['flip', 'Lật thẻ', '🃏'], ['recall', 'Nhớ từ', '💭'], ['spell', 'Chọn chữ đúng', '✏️'], ['trace', 'Tô chữ', '☝️'], ['read', 'Đọc cùng nhau', '📖']];
+const STORIES = [['river', 'Qua sông về tổ', 'Nghe từ, chọn hòn đá đúng'], ['train', 'Tàu chở vần', 'Nghe từ, chọn toa đúng'], ['wind', 'Gió thổi chữ', 'Xếp các từ thành câu']];
+const STORY_ART = {
+  river: '<svg viewBox="0 0 160 84" aria-hidden="true"><rect width="160" height="84" fill="#9fdcf0"/><path d="M0 0H30Q42 42 26 84H0Z M160 0H132Q120 42 136 84H160Z" fill="#8fd08a"/><g fill="#8b93a7"><ellipse cx="54" cy="50" rx="14" ry="8"/><ellipse cx="82" cy="34" rx="14" ry="8"/><ellipse cx="108" cy="52" rx="14" ry="8"/></g><ellipse cx="146" cy="38" rx="7" ry="10" fill="#fffaf0"/></svg>',
+  train: '<svg viewBox="0 0 160 84" aria-hidden="true"><rect width="160" height="84" fill="#ffe3b0"/><path d="M8 70H152" stroke="#2b1d4f" stroke-width="4"/><path d="M14 34h20v-12h16v40H14z" fill="#c92f3c"/><rect x="58" y="36" width="40" height="26" rx="4" fill="#1b62c4"/><rect x="106" y="36" width="40" height="26" rx="4" fill="#0b7568"/><g fill="#2b1d4f"><circle cx="24" cy="64" r="7"/><circle cx="42" cy="64" r="7"/><circle cx="68" cy="64" r="7"/><circle cx="88" cy="64" r="7"/><circle cx="116" cy="64" r="7"/><circle cx="136" cy="64" r="7"/></g></svg>',
+  wind: '<svg viewBox="0 0 160 84" aria-hidden="true"><rect width="160" height="84" fill="#d9efc4"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M10 28h64q16 0 14-12t-14-6"/><path d="M20 48h100q18 0 16 14t-16 6"/></g><g fill="#4d9b45"><path d="M40 60q14-20 32 0q-16 16-32 0z"/><path d="M96 34q14-20 32 0q-16 16-32 0z"/></g></svg>',
+};
 
+let part = null; // phần đang mở ở Đường học
 function goHome() {
-  const p = me(); if (!p) return goPick(); const now = lessonNow(); const today = p.minutes[day()] || 0;
+  leave = goHome;
+  const p = me(); if (!p) return goPick(); const now = lessonNow(); const today = p.minutes[day()] || 0; if (part === null) part = now.part;
+  const dots = (l) => `<span class="dots" aria-hidden="true">${STEPS.map((s) => `<i class="v${stepLevel(p, l, s.k)}"></i>`).join('')}</span>`;
+  const shown = LESSONS.filter((l) => l.part === part);
   screen('home', `<header class="top"><button class="who" id="who">${esc(p.name)}</button><button class="who" id="adult">Người lớn</button></header>
     <section class="room"><div class="sun"></div><button id="pet" aria-label="Cho ${PETS[p.pet].name} ăn">${petSVG(p.pet, p.fed)}</button>
       <div class="hello"><h1>${today >= 15 ? 'Hôm nay con học đủ rồi!' : `${PETS[p.pet].name} đang chờ ${esc(p.name)}`}</h1>
-      <button class="big start" id="start">${today >= 15 ? 'Học thêm' : 'Học hôm nay'}<small>${now.title}</small></button>
-      <p class="food" id="food"></p></div></section>
-    <section class="map"><h2>Đường học</h2><div class="path">${LESSONS.map((l) => `<button class="spot ${l.id === p.lesson ? 'now' : ''} ${mastered(p, l) ? 'ok' : ''}" data-id="${l.id}"><b>${mastered(p, l) ? '⭐' : LESSONS.indexOf(l) + 1}</b><span>${l.title}</span></button>`).join('')}</div>
+      <button class="big start" id="start">${today >= 15 ? 'Học thêm' : 'Học hôm nay'}<small>Bài ${LESSONS.indexOf(now) + 1}: ${now.title}</small></button>
+      <p class="food" id="food"></p><button class="nestbtn" id="album">${p.album.length < FRIENDS.length ? eggSVG(p.warm) : ''}<span><b>Bạn của con: ${p.album.length} trên ${FRIENDS.length}</b>${p.album.length < FRIENDS.length ? `Còn ${WARM - p.warm} phần nữa thì trứng nở` : 'Con đã gặp đủ các bạn!'}</span></button></div></section>
+    <section class="map"><h2>Đường học</h2><div class="parts" role="group" aria-label="Chọn phần">${PARTS.map((x, i) => { const ls = LESSONS.filter((l) => l.part === i); return `<button data-i="${i}" aria-pressed="${i === part}">${x.name}<small>${ls.filter((l) => lessonDone(p, l)).length}/${ls.length} bài</small></button>`; }).join('')}</div>
+    <div class="path">${shown.map((l) => `<button class="spot ${l.id === p.lesson ? 'now' : ''} ${lessonDone(p, l) ? 'ok' : ''}" data-id="${l.id}"><b>${lessonDone(p, l) ? '⭐' : LESSONS.indexOf(l) + 1}</b><span>${l.title}</span>${dots(l)}</button>`).join('')}</div>
+    <h2>Chuyện của ${PETS[p.pet].name.toLowerCase()}</h2><div class="tales">${STORIES.map(([k, n, d]) => `<button class="tale" data-k="${k}">${STORY_ART[k]}<b>${n}</b><small>${d}</small></button>`).join('')}</div>
     <h2>Chơi tự do</h2><div class="free">${FREE.map(([k, n, e]) => `<button class="toy" data-k="${k}"><span>${e}</span>${n}</button>`).join('')}</div></section>`);
   freshen();
   const food = () => { $('#food').textContent = p.food ? `Con có ${p.food} ${PETS[p.pet].food}. Chạm vào ${PETS[p.pet].name.toLowerCase()} để cho ăn.` : `Học xong một phần thì có ${PETS[p.pet].food} cho ${PETS[p.pet].name.toLowerCase()}.`; };
   food();
   soundReady.then(() => setTimeout(() => { if (!canSay('bà')) toast('iPad chưa có giọng đọc tiếng Việt. Người lớn xem mục Giọng đọc.'); }, 800));
-  $('#who').onclick = goPick; $('#adult').onclick = goGate; $('#start').onclick = goSession;
+  $('#who').onclick = () => { part = null; goPick(); }; $('#adult').onclick = goGate; $('#start').onclick = goSession; $('#album').onclick = goAlbum;
   $('#pet').onclick = () => {
     const b = $('#pet'); shake(b);
     if (p.food) { const s = petStage(p.fed); p.food--; p.fed++; save(); b.innerHTML = petSVG(p.pet, p.fed); if (petStage(p.fed) > s) toast(`${PETS[p.pet].name} lớn thêm rồi!`); }
     food();
   };
-  $$('.spot').forEach((b) => { b.onclick = () => { p.lesson = b.dataset.id; save(); const y = scrollY; goHome(); scrollTo(0, y); }; });
-  $$('.toy').forEach((b) => { b.onclick = () => (b.dataset.k === 'abc' ? goAlphabet() : play(b.dataset.k, () => { p.food++; save(); goHome(); })); });
+  $$('.parts button').forEach((b) => { b.onclick = () => { part = Number(b.dataset.i); const y = scrollY; goHome(); scrollTo(0, y); }; });
+  $$('.spot').forEach((b) => { b.onclick = () => goLesson(b.dataset.id); });
+  $$('.toy,.tale').forEach((b) => { const k = b.dataset.k; const go = () => play(k, () => reward('Con chơi giỏi lắm!', [['Về trang chính', goHome, true], ['Chơi lại', go]])); b.onclick = () => (k === 'abc' ? goAlphabet() : go()); });
 }
 
-function play(kind, done) {
-  const l = lessonNow(); const p = me();
-  if (kind === 'letters') return gameLetterFind(pickLetters(4), done);
+// Trang một bài: âm vần của bài, bốn bước, hướng dẫn cho người lớn
+function goLesson(id) {
+  const p = me(); const l = LESSONS.find((x) => x.id === id); leave = () => goLesson(id); const next = nextStep(p, l); const n = STEPS.filter((s) => stepLevel(p, l, s.k) === 2).length;
+  screen('abc lesson', `<header class="top"><button class="who" id="back">Quay lại</button><button class="who" id="teach">Dạy con bài này</button></header>
+    <p class="crumb">Bài ${LESSONS.indexOf(l) + 1}, ${l.stage}</p><h1>${l.title}</h1><p>${n ? `Con đã giỏi ${n} trên ${STEPS.length} bước.` : 'Con học lần lượt bốn bước nhé.'}</p>
+    <div class="steps4">${STEPS.map((s, i) => { const v = stepLevel(p, l, s.k); return `<button class="stepcard v${v} ${s === next ? 'next' : ''}" data-k="${s.k}">${s === next ? '<em>Học tiếp</em>' : ''}<span class="pic">${s.pic}</span><b>${i + 1}. ${s.name(l)}</b><small>${['Chưa học', 'Cần ôn thêm', '⭐ Đã giỏi'][v]}</small></button>`; }).join('')}</div>
+    <h2>Từ trong bài</h2><div class="wordrow">${l.words.map(([w, e]) => `<button class="wordchip" data-w="${w}"><span>${e}</span>${colored(w)}</button>`).join('')}</div>
+    <div class="foot"><button class="big" id="go">${next ? 'Học bài này' : 'Học lại cả bài'}</button></div>
+    <dialog id="tip" aria-labelledby="tiph"><h2 id="tiph">Dạy con bài: ${l.title}</h2><h3>Con cần đạt</h3><p>${l.tip.goal}</p><h3>Chơi ở nhà</h3><p>${l.tip.home}</p><h3>Chỗ con hay vướng</h3><p>${l.tip.hard}</p><button class="big" id="shut">Đóng</button></dialog>`);
+  $('#back').onclick = goHome; $('#go').onclick = () => runSteps(l, next ? STEPS.filter((s) => stepLevel(p, l, s.k) < 2) : STEPS);
+  $('#teach').onclick = () => $('#tip').showModal(); $('#shut').onclick = () => $('#tip').close();
+  $$('.wordchip').forEach((b) => { b.onclick = () => say(b.dataset.w); });
+  $$('.stepcard').forEach((b) => { b.onclick = () => runSteps(l, [STEPS.find((s) => s.k === b.dataset.k)]); });
+}
+
+function play(kind, done, l = lessonNow()) {
+  const p = me(); const ready = shuffle(l.sentences);
+  if (kind === 'unit') return gameUnit(l, done);
+  if (kind === 'river') return gameRiver(pickWords('find', l, 5), l, done);
+  if (kind === 'train') return gameTrain(l, done);
+  if (kind === 'wind') return gameWind([...ready, ...shuffle(upTo(l).slice(-4, -1).flatMap((x) => x.sentences))].filter((s) => s.split(' ').length > 2).slice(0, 3), done);
   if (kind === 'blend') return gameBlend(pickWords('blend', l, 5), done);
   if (kind === 'listen') return gameListen(pickWords('vocab', l, 4), done);
   if (kind === 'recall') return gameRecall(pickWords('vocab', l, 3, 1), done);
   if (kind === 'flip') return gameFlip(pickWords('vocab', l, 4, 0), done);
   if (kind === 'spell') return gameSpell(pickWords('spell', l, 4), done);
-  if (kind === 'read') return gameRead([...pickWords('read', l, 5, 1), ...shuffle(l.sentences).sort((a, b) => (item('read', a)?.box || 0) - (item('read', b)?.box || 0)).slice(0, 2)], done);
+  if (kind === 'read') return gameRead([...pickWords('read', l, 5, 1), ...ready.sort((a, b) => (item('read', a)?.box || 0) - (item('read', b)?.box || 0)).slice(0, 2)], done);
   const pool = l.letters.length ? l.letters : LESSONS.flatMap((x) => x.letters);
   const fresh = pool.filter((x) => !p.traced.includes(x));
-  return gameTrace([...fresh, ...shuffle(pool.filter((x) => p.traced.includes(x)))].slice(0, 3), done);
+  return gameTrace([...fresh, ...shuffle(pool.filter((x) => p.traced.includes(x)))].slice(0, l.letters.length ? 4 : 3), done);
 }
 
 // Bảng chữ cái: chọn cách đọc, chọn chữ thường hay chữ hoa; xem, nghe, đọc và tô từng chữ
@@ -100,7 +132,7 @@ function goAlphabet() {
     <div class="bars">${pickBar('case', 'Kiểu chữ', [['', 'Chữ thường', 'a b c'], ['1', 'Chữ hoa', 'A B C']], p.hoa ? '1' : '')}${readBar()}</div>
     <div class="acts"><button class="big" id="read">Con đọc chữ</button><button class="big soft" id="find">Nghe tìm chữ</button><button class="big soft" id="draw">Tô chữ</button><button class="big soft" id="all">Nghe cả bảng</button></div>
     <div class="abcgrid">${ALPHABET.map((a) => `<button class="cell ${knows(p, a.letter, kind) ? 'known' : ''}" data-l="${a.letter}" aria-label="Chữ ${a.letter}, đọc là ${readOf(a)}"><span><b>${face(a.letter)}</b><small>${readOf(a)}</small></span>${drawing(face(a.letter), 200, true).svg()}</button>`).join('')}</div>`);
-  const won = () => { p.food++; save(); goAlphabet(); };
+  leave = goAlphabet; const won = () => reward('Con giỏi lắm!', [['Bảng chữ cái', goAlphabet]]);
   $('#back').onclick = goHome; $('#read').onclick = () => gameLetterRead(pickLetters(5, kind), won, kind); $('#find').onclick = () => gameLetterFind(pickLetters(5, kind), won, kind);
   $('#draw').onclick = () => { const all = ALPHABET.map((a) => face(a.letter)); const fresh = all.filter((x) => !p.traced.includes(x)); gameTrace((fresh.length ? fresh : shuffle(all)).slice(0, 3), won); };
   onPick('case', (v) => { p.hoa = Boolean(v); goAlphabet(); }); onPick('readas', (v) => { p.readAs = v; goAlphabet(); });
@@ -112,7 +144,7 @@ function goAlphabet() {
   };
 }
 function goLetter(x) {
-  const i = ALPHABET.findIndex((a) => a.letter === x); const a = ALPHABET[i]; const X = x.toUpperCase();
+  leave = () => goLetter(x); const i = ALPHABET.findIndex((a) => a.letter === x); const a = ALPHABET[i]; const X = x.toUpperCase();
   const pair = (l, t) => `<div class="pair"><b class="glyph">${l}</b>${drawing(l).svg('', `${t} ${x} viết tay`)}<button class="big soft" data-t="${l}">Tô ${t}</button></div>`;
   screen('abc one', `<header class="top"><button class="who" id="back">Bảng chữ cái</button></header>
     <div class="glyphs">${pair(X, 'chữ hoa')}${pair(x, 'chữ thường')}</div>
@@ -121,28 +153,34 @@ function goLetter(x) {
   const go = (d) => goLetter(ALPHABET[(i + d + ALPHABET.length) % ALPHABET.length].letter);
   $('#back').onclick = goAlphabet; $('#prev').onclick = () => go(-1); $('#nxt').onclick = () => go(1);
   $('#snd').onclick = () => say(a.sound); if ($('#nm')) $('#nm').onclick = () => say(a.name); $('#word').onclick = () => say(a.word);
-  $$('[data-t]').forEach((b) => { b.onclick = () => gameTrace([b.dataset.t], () => { me().food++; save(); goLetter(x); }); });
+  $$('[data-t]').forEach((b) => { b.onclick = () => gameTrace([b.dataset.t], () => reward('Con tô đẹp lắm!', [['Quay lại', () => goLetter(x)]])); });
   say([readOf(a), a.word]);
 }
 
-// Một buổi học: tô chữ mới, ghép vần, từ vựng, chọn chữ, đọc cùng người lớn
+// Một buổi học: các bước chưa giỏi của bài đang học, nghỉ được sau mỗi bước
 function goSession() {
-  const p = me(); const l = lessonNow(); const started = l.id;
-  const plan = [...(l.letters.some((x) => !p.traced.includes(x)) ? ['trace'] : []), ...(l.letters.length ? ['letters'] : []), 'blend', 'listen', 'recall', 'spell', 'read'];
-  const go = (i) => {
-    if (i < plan.length) return play(plan[i], () => { p.food++; save(); i + 1 < plan.length ? rest(i + 1) : go(i + 1); });
-    p.sessions[started] = (p.sessions[started] || 0) + 1;
-    const at = LESSONS.indexOf(l); let up = null;
-    if (mastered(p, l) && LESSONS[at + 1]) { up = LESSONS[at + 1]; p.lesson = up.id; }
-    save();
-    screen('new', `<div class="center">${petSVG(p.pet, p.fed)}<h1>${esc(p.name)} học xong rồi!</h1><p>${up ? `Lần tới mình sang bài "${up.title}".` : `Lần tới mình ôn tiếp bài "${l.title}".`}</p><div class="foot"><button class="big" id="go">Cho ${PETS[p.pet].name.toLowerCase()} ăn</button></div></div>`);
-    say(PROMPTS.done); $('#go').onclick = goHome;
+  const p = me(); const l = lessonNow(); const todo = STEPS.filter((s) => stepLevel(p, l, s.k) < 2);
+  runSteps(l, todo.length ? todo : STEPS);
+}
+function runSteps(l, steps) {
+  const p = me(); p.lesson = l.id; part = l.part; save(); leave = () => goLesson(l.id);
+  const step = (i) => {
+    const s = steps[i]; const plays = s.plays(l); tally = { seen: new Set(), ok: 0 };
+    const go = (j) => (j < plays.length ? play(plays[j], () => go(j + 1), l) : finish());
+    const finish = () => {
+      const good = tally.ok >= tally.seen.size * 0.8; const was = lessonDone(p, l);
+      if (!p.steps[l.id]) p.steps[l.id] = Object.fromEntries(STEPS.map((x) => [x.k, stepLevel(p, l, x.k)]));
+      p.steps[l.id][s.k] = Math.max(p.steps[l.id][s.k], good ? 2 : 1);
+      if (i + 1 === steps.length) p.sessions[l.id] = (p.sessions[l.id] || 0) + 1;
+      const up = !was && lessonDone(p, l) ? LESSONS[LESSONS.indexOf(l) + 1] : null; if (up) { p.lesson = up.id; part = up.part; }
+      const title = up ? `Con giỏi cả bài "${l.title}" rồi!` : good ? `Con giỏi phần ${s.name(l).toLowerCase()}!` : 'Con học xong một phần!';
+      if (up) return reward(title, [['Nghỉ', goHome, true], ['Xem bài mới', () => goLesson(up.id)]]);
+      if (i + 1 < steps.length) return reward(title, [['Nghỉ', goHome, true], [`Tiếp: ${steps[i + 1].name(l)}`, () => step(i + 1)]]);
+      reward(title, [['Về trang chính', goHome, true], ['Xem bài', () => goLesson(l.id)]]);
+    };
+    go(0);
   };
-  const rest = (i) => {
-    screen('new', `<div class="center">${petSVG(p.pet, p.fed)}<h1>Con được một ${PETS[p.pet].food}</h1><p>Còn ${plan.length - i} phần nữa.</p><div class="foot"><button class="big soft" id="stop">Nghỉ</button><button class="big" id="go">Tiếp tục</button></div></div>`);
-    $('#stop').onclick = goHome; $('#go').onclick = () => go(i);
-  };
-  go(0);
+  step(0);
 }
 
 // Khu người lớn
@@ -159,6 +197,8 @@ const TIPS = {
   upper: ['Chữ hoa', 'Đặt chữ hoa cạnh chữ thường, cho con nối từng cặp. Tên của con là chữ hoa dễ nhớ nhất.'],
   blend: ['Ghép vần', 'Đánh vần chậm cùng con, chỉ tay vào từng phần rồi nối nhanh dần.'],
   vocab: ['Từ vựng', 'Chỉ vật thật trong nhà và hỏi "Đây là gì?", rồi cùng đặt một câu.'],
+  rime: ['Âm và vần', 'Viết vần ra giấy, con đọc rồi tìm vần đó trong một trang sách.'],
+  find: ['Nhận mặt chữ', 'Bày 3 thẻ chữ, người lớn đọc một từ, con nhặt đúng thẻ.'],
   spell: ['Chính tả', 'Cho con nhìn chữ, che lại, viết ra giấy, rồi mở ra so.'],
   read: ['Đọc', 'Con đọc trước, người lớn đọc lại cho trơn, rồi con đọc lần nữa.'],
 };
@@ -168,7 +208,7 @@ function goAdult() {
   screen('adultpage', `<header class="top"><button class="who" id="back">Về trang của bé</button></header><h1>Tiến bộ của ${esc(p.name)}</h1>
     <section><h2>Cần luyện</h2>${weak.length ? weak.map(([k, ws]) => `<div class="need"><h3>${TIPS[k][0]}</h3><p class="chips">${ws.slice(0, 12).map((w) => `<span>${esc(w)}</span>`).join('')}</p><p>${TIPS[k][1]}</p></div>`).join('') : `<p>${Object.keys(p.items).length ? 'Lần gần nhất con làm đúng hết.' : 'Con chưa học buổi nào. Học xong buổi đầu, những chỗ cần luyện sẽ hiện ở đây.'}</p>`}</section>
     <section><h2>Số phút học 7 ngày qua</h2><div class="week">${week.map((d) => { const m = Math.round(p.minutes[d] || 0); return `<div><b>${m || ''}</b><i style="height:${Math.round((m / max) * 90) + 3}px"></i><span>${Number(d.slice(8))}/${Number(d.slice(5, 7))}</span></div>`; }).join('')}</div></section>
-    <section><h2>Các bài</h2><table><tbody>${LESSONS.map((l) => { const ok = l.words.filter(([w]) => p.items['read:' + w]?.last).length; return `<tr class="${l.id === p.lesson ? 'cur' : ''}"><td>${l.title}</td><td>đọc đúng ${ok} trên ${l.words.length}</td><td>${l.id === p.lesson ? 'đang học' : ''}</td></tr>`; }).join('')}</tbody></table></section>
+    <section><h2>Các bài</h2>${PARTS.map((x, i) => `<details ${i === lessonNow().part ? 'open' : ''}><summary>${x.name}</summary><table><tbody>${LESSONS.filter((l) => l.part === i).map((l) => { const ok = l.words.filter(([w]) => p.items['read:' + w]?.last).length; return `<tr class="${l.id === p.lesson ? 'cur' : ''}"><td>${LESSONS.indexOf(l) + 1}. ${l.title}</td><td>giỏi ${STEPS.filter((s) => stepLevel(p, l, s.k) === 2).length} trên ${STEPS.length} bước</td><td>đọc đúng ${ok} trên ${l.words.length} từ</td></tr>`; }).join('')}</tbody></table></details>`).join('')}</section>
     <section><h2>Giọng đọc và dữ liệu</h2><p>Trang web không tự gửi tiến độ hay bản thu đi đâu; tất cả nằm trên iPad này. Nên tải bản sao lưu mỗi tháng.</p>
       <div class="acts"><button class="big" id="rec">Thu giọng người nhà</button><button class="big soft" id="place">Xếp mức lại</button><button class="big soft" id="exp">Tải bản sao lưu</button><label class="big soft" for="imp">Mở bản sao lưu</label><input id="imp" type="file" accept="application/json,.json" hidden><button class="big warn" id="del">Xóa hồ sơ ${esc(p.name)}</button></div></section>`);
   $('#back').onclick = goHome; $('#rec').onclick = () => goRecord(); $('#place').onclick = () => goPlacement();

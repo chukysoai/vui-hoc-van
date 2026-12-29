@@ -8,7 +8,7 @@ function load() {
   return { profiles: [], current: null };
 }
 // Mẫu chữ tô đã đổi sang chữ viết tiểu học: cho bé tô lại từ đầu.
-function upgrade(p) { if (p.hand !== 2) { p.hand = 2; p.traced = []; } }
+function upgrade(p) { if (p.hand !== 2) { p.hand = 2; p.traced = []; } p.steps ||= {}; p.album ||= []; p.warm ||= 0; if (!LESSONS.some((l) => l.id === p.lesson)) p.lesson = 'l1'; }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Bộ nhớ iPad đầy, chưa lưu được tiến độ.'); }
 }
@@ -19,13 +19,15 @@ function day(offset = 0) {
 const me = () => state.profiles.find((p) => p.id === state.current);
 
 function addProfile(name, pet) {
-  const p = { id: 'b' + Date.now().toString(36), name, pet, lesson: 'l1', placed: false, hand: 2, items: {}, traced: [], sessions: {}, food: 0, fed: 0, minutes: {} };
+  const p = { id: 'b' + Date.now().toString(36), name, pet, lesson: 'l1', placed: false, hand: 2, items: {}, traced: [], sessions: {}, food: 0, fed: 0, minutes: {} }; upgrade(p);
   state.profiles.push(p); state.current = p.id; save(); return p;
 }
 
 // Ghi kết quả. Đúng thì lần ôn sau xa hơn; sai thì ôn lại sớm.
+let tally = { seen: new Set(), ok: 0 }; // đúng ngay lần đầu trong bước đang học
 function mark(kind, word, ok) {
   const p = me(); const k = `${kind}:${word}`;
+  if (!tally.seen.has(k)) { tally.seen.add(k); if (ok) tally.ok++; }
   const it = p.items[k] || { box: 0, right: 0, wrong: 0 };
   // Từ sai hôm nay thì vẫn cần luyện, tới khi làm đúng vào một ngày khác.
   if (!ok) { it.box = 0; it.wrong++; it.last = false; it.missed = day(); it.due = day(); } else {
@@ -63,6 +65,18 @@ function mastered(p, lesson) {
   const known = lesson.words.filter(([w]) => p.items['read:' + w]?.last).length;
   return known / lesson.words.length >= 0.8;
 }
+
+// Bốn bước của một bài. Mức: 0 chưa học, 1 đã học, 2 giỏi (đúng ngay lần đầu từ 80%).
+const STEPS = [
+  { k: 'am', pic: '🔤', name: (l) => (l.letters.length ? 'Chữ mới' : 'Vần mới'), plays: (l) => (l.letters.length ? ['trace', 'unit'] : ['unit']) },
+  { k: 'ghep', pic: '🧩', name: () => 'Ghép tiếng', plays: () => ['blend'] },
+  { k: 'tu', pic: '🖼️', name: () => 'Học từ', plays: () => ['listen', 'recall', 'spell'] },
+  { k: 'doc', pic: '📖', name: () => 'Tập đọc', plays: () => ['read'] },
+];
+// Bài đã đọc vững từ bản trước được tính là xong.
+const stepLevel = (p, l, k) => p.steps[l.id]?.[k] ?? (p.sessions[l.id] && mastered(p, l) ? 2 : 0);
+const lessonDone = (p, l) => STEPS.every((s) => stepLevel(p, l, s.k) === 2);
+const nextStep = (p, l) => STEPS.find((s) => !stepLevel(p, l, s.k)) || STEPS.find((s) => stepLevel(p, l, s.k) < 2);
 
 let lastTouch = 0;
 addEventListener('pointerdown', () => {

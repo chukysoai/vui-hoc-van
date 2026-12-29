@@ -1,33 +1,5 @@
-// Nội dung bài học. Muốn thêm từ: thêm một dòng [từ, hình] vào "words".
-// Từ và câu tự soạn; thứ tự âm vần đi từ âm đơn, chữ ghép, tới vần có âm cuối và vần khó.
-const LESSONS = [
-  { id: 'l1', title: 'a b c e ê', stage: 'Âm đơn', letters: ['a', 'b', 'c', 'e', 'ê'],
-    words: [['ba', '👨'], ['bà', '👵'], ['cá', '🐟'], ['cà', '🍆'], ['bé', '👶']],
-    sentences: ['A, bà!', 'Ba bế bé.', 'Bà bế bé.'] },
-  { id: 'l2', title: 'o ô ơ', stage: 'Âm đơn', letters: ['o', 'ô', 'ơ'],
-    words: [['bò', '🐄'], ['cỏ', '🌿'], ['cô', '👩‍🏫'], ['cờ', '🚩'], ['bơ', '🥑'], ['cọ', '🖌️']],
-    sentences: ['Bò có cỏ.', 'Cô có cờ.', 'Bé có bơ.'] },
-  { id: 'l3', title: 'd đ h l i u', stage: 'Âm đơn', letters: ['d', 'đ', 'h', 'l', 'i', 'u'],
-    words: [['lá', '🍃'], ['đá', '🪨'], ['dê', '🐐'], ['lê', '🍐'], ['dù', '☂️'], ['hổ', '🐅'], ['bí', '🎃'], ['cú', '🦉']],
-    sentences: ['Dê có lá.', 'Bà có bí, có lê.', 'Hổ ở hồ đá.'] },
-  { id: 'l4', title: 'm n g r s t v x', stage: 'Âm đơn', letters: ['m', 'n', 'g', 'r', 's', 't', 'v', 'x'],
-    words: [['mẹ', '👩'], ['nơ', '🎀'], ['xe', '🚗'], ['vẽ', '🖍️'], ['sò', '🐚'], ['tủ', '🗄️'], ['rổ', '🧺'], ['mì', '🍝'], ['gà', '🐓']],
-    sentences: ['Mẹ vẽ xe.', 'Bé có nơ đỏ.', 'Gà ở bờ hồ.'] },
-  { id: 'l5', title: 'ch gh kh ng nh ph th tr', stage: 'Chữ ghép', letters: ['ch', 'gh', 'kh', 'ng', 'nh', 'ph', 'th', 'tr'],
-    words: [['chó', '🐕'], ['ghế', '🪑'], ['khỉ', '🐒'], ['nhà', '🏠'], ['nho', '🍇'], ['phở', '🍜'], ['thỏ', '🐇'], ['tre', '🎋']],
-    sentences: ['Khỉ có nho.', 'Thỏ ở nhà tre.', 'Ba mẹ cho bé ghế nhỏ.'] },
-  { id: 'l6', title: 'ăn ân on en in', stage: 'Vần có âm cuối', letters: [],
-    words: [['khăn', '🧣'], ['cân', '⚖️'], ['nón', '👒'], ['rắn', '🐍'], ['đèn', '💡'], ['pin', '🔋'], ['chân', '🦶'], ['sen', '🪷']],
-    sentences: ['Bà có nón và khăn.', 'Con rắn ở sân nhà.', 'Đèn pin ở trên ghế.'] },
-  { id: 'l7', title: 'ăng ong ưng ăt oc', stage: 'Vần có âm cuối', letters: [],
-    words: [['trăng', '🌙'], ['răng', '🦷'], ['ong', '🐝'], ['trứng', '🥚'], ['mắt', '👁️'], ['vịt', '🦆'], ['ốc', '🐌'], ['sóc', '🐿️']],
-    sentences: ['Con ong bé tí.', 'Trăng tròn trên sân nhà.', 'Con sóc nhặt hạt dẻ.'] },
-  { id: 'l8', title: 'eo ao ưa oa ươm uyên', stage: 'Vần khó', letters: [],
-    words: [['mèo', '🐈'], ['sao', '⭐'], ['dưa', '🍉'], ['hoa', '🌸'], ['sữa', '🥛'], ['chuối', '🍌'], ['bướm', '🦋'], ['thuyền', '⛵']],
-    sentences: ['Bé tặng mẹ hoa.', 'Thuyền đi trên sông.', 'Mèo con đi ra hồ.', 'Bướm bay trên hoa.', 'Mèo chạy theo bướm.', 'Mẹ đưa mèo về nhà.'] },
-];
-
-if (typeof require !== 'undefined') globalThis.ALPHABET = require('./letters.js').ALPHABET; // khi chạy bằng Node
+// Tách tiếng, ghép vần, đánh vần và danh sách âm thanh. Bài học nằm ở js/lessons.js.
+if (typeof require !== 'undefined') { globalThis.ALPHABET = require('./letters.js').ALPHABET; globalThis.LESSONS = require('./lessons.js').LESSONS; } // khi chạy bằng Node
 
 // Cách gọi âm khi đánh vần.
 const ONSET_SOUND = {
@@ -116,7 +88,7 @@ function spellingChoices(word) {
   if (!out.length || out.length < 2) {
     const stop = /(c|t|p|ch)$/.test(p.rime);
     const pool = (stop ? ['sắc', 'nặng'] : ['ngang', 'huyền', 'sắc', 'nặng']).filter((t) => t !== p.tone);
-    out.push(make(p.onset, p.rime, pool[word.length % pool.length]));
+    for (let i = 0; i < pool.length && out.length < 2; i++) out.push(make(p.onset, p.rime, pool[(word.length + i) % pool.length]));
     why = why || (p.tone === 'ngang' ? `"${word}" không có dấu.` : `"${word}" có dấu ${p.tone}.`);
   }
   return { wrong: [...new Set(out)].filter((w) => w !== word).slice(0, 2), why };
@@ -125,6 +97,7 @@ function spellingChoices(word) {
 const PROMPTS = {
   listenPick: 'Nghe rồi chọn hình.', blend: 'Ghép lại thành tiếng.', recall: 'Đây là gì?',
   spell: 'Chọn chữ viết đúng.', trace: 'Tô theo nét chữ.', letterRead: 'Con đọc chữ này nhé.', letterFind: 'Nghe rồi tìm chữ.', read: 'Con đọc to nhé.', flip: 'Tìm hình và chữ đi với nhau.',
+  rime: 'Nghe rồi chọn vần đúng.', river: 'Nghe rồi chọn hòn đá đúng để qua sông.', train: 'Đưa mỗi từ lên đúng toa tàu.', wind: 'Xếp các từ thành câu.', egg: 'Trứng nở rồi!',
   good: 'Giỏi lắm!', again: 'Mình thử lại nhé.', done: 'Con học xong rồi!',
 };
 
@@ -134,8 +107,8 @@ function soundGroups() {
   const uniq = (a) => [...new Set(a)];
   const parts = words.map(parse);
   const letters = LESSONS.flatMap((l) => l.letters);
-  const sounds = uniq([...letters.map((x) => ONSET_SOUND[x] || x), ...parts.filter((p) => p.onset).map((p) => ONSET_SOUND[p.onset])]);
-  const rimes = uniq(parts.map((p) => sayable(p.rime))).filter((r) => !sounds.includes(r));
+  const sounds = uniq([...letters.map((x) => ONSET_SOUND[x] || ALPHABET.find((a) => a.letter === x).sound), ...parts.filter((p) => p.onset).map((p) => ONSET_SOUND[p.onset])]);
+  const rimes = uniq([...LESSONS.flatMap((l) => l.rimes), ...parts.map((p) => p.rime)].map(sayable)).filter((r) => !sounds.includes(r));
   const tones = ['huyền', 'sắc', 'hỏi', 'ngã', 'nặng'];
   const seen = new Set([...sounds, ...rimes, ...tones]);
   const w = uniq(words).filter((x) => !seen.has(x)); w.forEach((x) => seen.add(x));

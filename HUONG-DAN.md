@@ -10,11 +10,24 @@
 
 Ai có địa chỉ cũng mở được ứng dụng trống, nhưng không thấy tên, tiến độ hay bản thu của nhà bạn: những thứ đó chỉ nằm trên iPad.
 
-## Một buổi học (khoảng 10-15 phút)
-- Tô chữ và nghe tìm chữ (ở các bài học chữ), ghép vần, nghe chọn hình, nhớ từ, chọn chữ đúng, rồi đọc cùng người lớn.
+## Đường học
+43 bài, 114 vần, chia năm phần: Âm và chữ, Vần dễ, Vần có âm cuối, Vần đôi, Vần khó. Mỗi bài có bốn bước:
+
+1. Chữ mới hoặc Vần mới: nghe, chọn đúng mặt chữ (bài có chữ mới thì tô chữ trước).
+2. Ghép tiếng: ghép âm đầu, vần và dấu.
+3. Học từ: nghe chọn hình, nhìn hình nhớ từ, chọn chữ viết đúng.
+4. Tập đọc: đọc từ và câu cho người lớn nghe.
+
+- Bấm "Học hôm nay" để học tiếp các bước chưa giỏi. Sau mỗi bước có nút "Nghỉ". Mỗi ngày khoảng 10-15 phút là đủ.
+- Bốn chấm tròn dưới mỗi bài là bốn bước: đầy là đã giỏi (đúng ngay lần đầu từ 80%), nửa là cần ôn thêm.
+- Không bài nào bị khóa. Bé nào ở trình độ nào thì chạm vào bài đó. Giỏi cả bốn bước thì ứng dụng gợi ý bài kế tiếp.
+- Nút "Dạy con bài này" cho biết con cần đạt gì, chơi gì ở nhà và chỗ con hay vướng.
 - Khi con đọc: chờ khoảng 5 giây rồi mới gợi ý. Bấm "Cần luyện thêm" nếu con đọc sai hoặc phải nhắc.
-- Từ làm sai sẽ quay lại trong buổi và vào mục "Cần luyện" cho tới khi con làm đúng vào một ngày khác.
-- Đọc đúng ít nhất 80% số từ của bài thì lần sau sang bài mới. Bạn đổi bài bằng cách chạm vào "Đường học".
+
+## Trò chơi và trứng nở
+- "Qua sông về tổ", "Tàu chở vần" và "Gió thổi chữ" dùng từ và câu của bài đang học. Không đếm giờ, chọn sai không mất gì.
+- Học hoặc chơi xong ba phần thì một quả trứng nở. Có 36 con vật, mỗi bé một bộ riêng.
+- Những vần giọng Nam đọc giống nhau (an/ang, at/ac) không bao giờ nằm chung trong một câu hỏi nghe.
 
 ## Bảng chữ cái
 Ở "Chơi tự do" > "Bảng chữ cái":
@@ -27,11 +40,11 @@ Ai có địa chỉ cũng mở được ứng dụng trống, nhưng không th�
 ## Giọng đọc
 Thứ tự dùng: giọng người nhà thu, rồi tệp giọng máy trong `audio`, rồi giọng tiếng Việt có sẵn trên iPad.
 
-- Thu giọng: Người lớn > Thu giọng người nhà. Nên thu trước bốn nhóm Âm, Vần, Tên dấu, Bảng chữ cái (80 mục ngắn).
+- Thu giọng: Người lớn > Thu giọng người nhà. Nên thu trước bốn nhóm Âm, Vần, Tên dấu, Bảng chữ cái (khoảng 170 mục ngắn).
 - Giọng iPad: Cài đặt > Trợ năng > Nội dung được đọc > Giọng nói > Tiếng Việt (tên mục có thể khác theo phiên bản).
 - Tạo giọng máy: xem đầu tệp `tools/tao_giong.py`.
 
 ## Lưu ý
 - Dữ liệu nằm trên iPad. Xóa biểu tượng hoặc xóa dữ liệu Safari có thể làm mất, nên tải bản sao lưu mỗi tháng.
 - Nét tô theo mẫu chữ viết thường tiểu học (Quyết định 31/2002/QĐ-BGD&ĐT), có số thứ tự và chiều nét. Tô bằng ngón tay giúp nhớ mặt chữ và thứ tự nét; cầm bút vẫn cần luyện trên vở.
-- Thêm từ hoặc câu: sửa `js/content.js`, rồi đổi `VERSION` trong `sw.js` để iPad tải bản mới.
+- Thêm từ hoặc câu: sửa `js/lessons.js`, rồi đổi `VERSION` trong `sw.js` để iPad tải bản mới.
