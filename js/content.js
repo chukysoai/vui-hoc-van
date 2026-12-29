@@ -97,7 +97,7 @@ function spellingChoices(word) {
 const PROMPTS = {
   listenPick: 'Nghe rồi chọn hình.', blend: 'Ghép lại thành tiếng.', recall: 'Đây là gì?',
   spell: 'Chọn chữ viết đúng.', trace: 'Tô theo nét chữ.', letterRead: 'Con đọc chữ này nhé.', letterFind: 'Nghe rồi tìm chữ.', read: 'Con đọc to nhé.', flip: 'Tìm hình và chữ đi với nhau.',
-  rime: 'Nghe rồi chọn vần đúng.', river: 'Nghe rồi chọn hòn đá đúng để qua sông.', train: 'Đưa mỗi từ lên đúng toa tàu.', wind: 'Xếp các từ thành câu.', egg: 'Trứng nở rồi!',
+  rime: 'Nghe vần rồi chọn vần đúng.', river: 'Nghe rồi chọn hòn đá đúng để qua sông.', train: 'Đưa mỗi từ lên đúng toa tàu.', wind: 'Xếp các từ thành câu.', egg: 'Trứng nở rồi!',
   good: 'Giỏi lắm!', again: 'Mình thử lại nhé.', done: 'Con học xong rồi!',
 };
 
